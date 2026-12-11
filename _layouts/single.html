@@ -49,30 +49,22 @@ layout: default
       <section class="page__content" itemprop="text">
         {{ content }}
 
-        {% if page.citation and page.paperurl and page.slidesurl and page.bibtexurl %}
-          <p style="font-size: smaller">Recommended citation: {{ page.citation }}<br /><a href="{{ page.paperurl }}">Download Paper</a> | <a href="{{ page.slidesurl }}">{{ slideslabel }}</a> | <a href="{{ page.bibtexurl }}">{{ videolabel }}</a></p>
-        {% elsif page.citation and page.paperurl and page.slidesurl %}
-          <p style="font-size: smaller">Recommended citation: {{ page.citation }}<br /><a href="{{ page.paperurl }}">Download Paper</a> | <a href="{{ page.slidesurl }}">{{ slideslabel }}</a></p>
-        {% elsif page.citation and page.paperurl and page.bibtexurl %}
-          <p style="font-size: smaller">Recommended citation: {{ page.citation }}<br /><a href="{{ page.paperurl }}">Download Paper</a> | <a href="{{ page.bibtexurl }}">{{ videolabel }}</a></p>
-        {% elsif page.citation and page.paperurl %}
-          <p style="font-size: smaller">Recommended citation: {{ page.citation }}<br /><a href="{{ page.paperurl }}">Download Paper</a></p>
-        {% elsif page.citation and page.slidesurl and page.bibtexurl %}
-          <p style="font-size: smaller">Recommended citation: {{ page.citation }}<br /><a href="{{ page.slidesurl }}">{{ slideslabel }}</a> | <a href="{{ page.bibtexurl }}">{{ videolabel }}</a></p>
-        {% elsif page.citation and page.slidesurl %}
-          <p style="font-size: smaller">Recommended citation: {{ page.citation }}<br /><a href="{{ page.slidesurl }}">{{ slideslabel }}</a></p>
-        {% elsif page.slidesurl and page.bibtexurl %}
-          <p style="font-size: smaller"><a href="{{ page.slidesurl }}">{{ slideslabel }}</a> | <a href="{{ page.bibtexurl }}">{{ videolabel }}</a></p>
-        {% elsif page.paperurl and page.bibtexurl %}
-          <p style="font-size: smaller"><a href="{{ page.paperurl }}">Download Paper</a> | <a href="{{ page.bibtexurl }}">{{ videolabel }}</a></p>
-        {% elsif page.citation and page.bibtexurl %}
-          <p style="font-size: smaller">Recommended citation: {{ page.citation }}<br /><a href="{{ page.bibtexurl }}">{{ videolabel }}</a></p>
-        {% elsif page.citation %}
-          <p style="font-size: smaller">Recommended citation: {{ page.citation }}</p>
-        {% elsif page.slidesurl %}
-          <p style="font-size: smaller"><a href="{{ page.slidesurl }}">{{ slideslabel }}</a></p>
-        {% elsif page.bibtexurl %}
-          <p style="font-size: smaller"><a href="{{ page.bibtexurl }}">{{ videolabel }}</a></p>
+        {% assign citation_text = page.citation | default: '' | strip %}
+        {% assign citation_lines = citation_text | newline_to_br | split: '<br />' %}
+        {% assign paper_link = page.paperurl | default: '' | strip %}
+        {% assign slides_link = page.slidesurl | default: '' | strip %}
+        {% assign video_link = page.bibtexurl | default: '' | strip %}
+        {% if citation_text != '' %}
+          {% if citation_lines.size > 1 %}
+            <p style="font-size: smaller; margin-bottom: 0.5em">Recommended citation:</p>
+            <div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{{ citation_text | escape }}</code></pre></div></div>
+          {% else %}
+            <p style="font-size: smaller">Recommended citation: {{ citation_text }}</p>
+          {% endif %}
+        {% endif %}
+        {% if paper_link != '' or slides_link != '' or video_link != '' %}
+          {% assign link_sep = '' %}
+          <p style="font-size: smaller">{% if paper_link != '' %}<a href="{{ paper_link }}">Download Paper</a>{% assign link_sep = ' | ' %}{% endif %}{% if slides_link != '' %}{{ link_sep }}<a href="{{ slides_link }}">{{ slideslabel }}</a>{% assign link_sep = ' | ' %}{% endif %}{% if video_link != '' %}{{ link_sep }}<a href="{{ video_link }}">{{ videolabel }}</a>{% endif %}</p>
         {% endif %}
 
         {% if page.link %}<div><a href="{{ page.link }}" class="btn">{{ site.data.ui-text[site.locale].ext_link_label | default: "Direct Link" }}</a></div>{% endif %}
